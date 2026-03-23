@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College IT Incident Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Login View -->
+    <div id="login-view" class="view active">
+        <div class="login-card glass-panel">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h2>College IT</h2>
+            </div>
+            <h1>Portal Login</h1>
+            <p>Select your role to continue to the dashboard.</p>
+            <div class="role-selector">
+                <button class="btn role-btn btn-primary" onclick="app.login('student')">
+                    <i class="fa-solid fa-user-graduate"></i> Login as Student
+                </button>
+                <button class="btn role-btn btn-secondary" onclick="app.login('tech')">
+                    <i class="fa-solid fa-wrench"></i> Login as Technician
+                </button>
+                <button class="btn role-btn btn-accent" onclick="app.login('admin')">
+                    <i class="fa-solid fa-shield-halved"></i> Login as Admin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container (Hidden initially) -->
+    <div id="app-container" class="view">
+        <nav class="sidebar glass-panel">
+            <div class="logo-small">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>IT Portal</span>
+            </div>
+            <ul class="nav-links" id="nav-links">
+                <!-- Dynamically populated based on role -->
+            </ul>
+            <div class="user-profile">
+                <div class="avatar" id="user-avatar">S</div>
+                <div class="user-info">
+                    <span id="user-name">Manoj A</span>
+                    <small id="user-role">Student</small>
+                </div>
+                <button class="icon-btn logout-btn" onclick="app.logout()" title="Logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-header glass-panel">
+                <h2 id="page-title">Dashboard</h2>
+                <div class="time-widget" id="time-widget">Loading time...</div>
+            </header>
+
+            <div class="content-area" id="content-area">
+                <!-- Dynamic Content Rendered Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Resolution Modal for Tech -->
+    <div class="modal" id="resolve-modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3>Resolve Incident <span id="resolve-incident-id"></span></h3>
+                <button class="icon-btn" onclick="app.closeModal('resolve-modal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="resolve-form" onsubmit="app.submitResolution(event)">
+                    <div class="form-group">
+                        <label for="resolution-notes">Resolution Notes (Mandatory)</label>
+                        <textarea id="resolution-notes" rows="4" required placeholder="Describe how the issue was resolved..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeModal('resolve-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-accent">Resolve Ticket</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

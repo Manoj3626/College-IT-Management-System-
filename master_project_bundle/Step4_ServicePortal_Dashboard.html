@@ -1,0 +1,98 @@
+/**
+ * 🎨 ServiceNow Service Portal - Unified Dashboard Widget
+ * Copy the parts below into your Widget: HTML, CSS, and Server Script.
+ */
+
+/* --- 1. SERVER SCRIPT (The Logic) --- */
+(function() {
+    // Determine the logged-in user's role
+    var userID = gs.getUserID();
+    var hasAdmin = gs.hasRole('x_coll_it.admin');
+    var hasTech = gs.hasRole('x_coll_it.technician');
+    var hasStudent = gs.hasRole('x_coll_it.student');
+
+    data.role = hasAdmin ? 'admin' : (hasTech ? 'tech' : (hasStudent ? 'student' : 'guest'));
+    data.tickets = [];
+
+    // Query appropriate tickets
+    var gr = new GlideRecord('x_coll_it_ticket');
+    gr.addActiveQuery();
+    
+    if (data.role == 'student') {
+        gr.addQuery('u_caller', userID); // See only my own tickets
+    } else if (data.role == 'tech') {
+        // Find my groups first
+        var myGroups = j2js(gs.getUser().getMyGroups());
+        gr.addQuery('assignment_group', 'IN', myGroups); // See tickets for my team
+    } else if (data.role == 'admin') {
+        // See everything!
+    } else {
+        gr.addQuery('sys_id', 'NOT IN', ''); // No tickets for guests
+    }
+
+    gr.query();
+    while (gr.next()) {
+        data.tickets.push({
+            number: gr.number.getDisplayValue(),
+            short: gr.short_description.getDisplayValue(),
+            category: gr.u_category.getDisplayValue(),
+            priority: gr.priority.getDisplayValue(),
+            state: gr.state.getDisplayValue(),
+            sys_id: gr.getUniqueValue()
+        });
+    }
+})();
+
+/* --- 2. CLIENT CONTROLLER --- */
+function($scope, spUtil) {
+    var c = this;
+    // Handle ticket selection
+    c.viewTicket = function(sys_id) {
+        window.location = "?id=ticket&table=x_coll_it_ticket&sys_id=" + sys_id;
+    };
+}
+
+/* --- 3. HTML TEMPLATE --- */
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">
+            <span ng-if="data.role == 'student'">🎒 My IT Submissions</span>
+            <span ng-if="data.role == 'tech'">🛠️ Team Work Queue</span>
+            <span ng-if="data.role == 'admin'">🚨 Total System Registry</span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <div ng-if="data.tickets.length == 0" class="text-center">
+            <p class="text-muted">No tickets found for your current view.</p>
+        </div>
+        
+        <div class="list-group">
+            <a href="javascript:void(0)" 
+               class="list-group-item" 
+               ng-repeat="t in data.tickets"
+               ng-click="c.viewTicket(t.sys_id)">
+                <div class="d-flex w-100 justify-content-between">
+                    <h4 class="mb-1">{{t.number}} - {{t.short}}</h4>
+                    <span class="label label-info pull-right">{{t.state}}</span>
+                </div>
+                <p class="mb-1 text-muted">{{t.category}} | Priority: {{t.priority}}</p>
+            </a>
+        </div>
+    </div>
+    <div class="panel-footer" ng-if="data.role == 'student'">
+        <a href="?id=sc_cat_item&sys_id=YOUR_RECORD_PRODUCER_ID" class="btn btn-primary btn-block">Raise New Ticket</a>
+    </div>
+</div>
+
+/* --- 4. CSS --- */
+.list-group-item {
+    border-left: 4px solid #4f46e5;
+    margin-bottom: 10px;
+    border-radius: 8px !important;
+    transition: background 0.2s;
+}
+.list-group-item:hover {
+    background: #f8fafc;
+    border-left-color: #4338ca;
+}
+.label-info { background: #4f46e5; }
