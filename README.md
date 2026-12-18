@@ -1,47 +1,106 @@
 # College IT Incident Management System
 
-## Project Overview
-The College IT Incident Management System is a comprehensive solution designed to streamline the process of reporting, tracking, and resolving IT-related issues within a college campus. Built with ServiceNow principles in mind, the system provides dedicated interfaces for students to report issues, IT technicians to resolve them, and administrators to oversee operations.
-
-## Key Features
-
-### 🎓 Student Portal
-* **Easy Issue Reporting:** A user-friendly interface for students to submit IT issues such as Wi-Fi problems or hardware failures.
-* **Ticket Tracking:** Real-time status updates on submitted tickets (e.g., New, In Progress, Resolved).
-* **File Attachments:** A custom feature allowing users to attach and easily remove files (using an 'X' button) to provide more context to their issues.
-
-### 🛠️ Technician Portal
-* **Queue Management:** A dedicated view for IT staff to manage assigned tickets efficiently.
-* **Status Updates:** Easy-to-use controls to update ticket states towards resolution.
-* **Detailed View:** Full visibility into incident details, including caller information, priority, and descriptions.
-
-### 📊 Admin Dashboard
-* **System Overview:** A high-level view of all IT incidents across the campus.
-* **Metrics & Reporting:** Unified reports to track incident volume, common issues, and overall system health.
-* **Access & Security:** Implementation of ACL security setups and user role management.
-
-## Workflow Steps
-1. **Submission:** A student navigates to the portal and submits an IT incident ticket.
-2. **Routing:** Business rules automatically route the ticket to the appropriate queue.
-3. **Resolution:** A technician claims the ticket, investigates the issue, and updates its status to "Resolved".
-4. **Notification:** Approvals, updates, and final resolutions trigger status changes visible on the student's dashboard.
-5. **Review:** Administrators review unified metrics on the central dashboard.
-
-## Technologies Used
-* **Frontend:** HTML, CSS, JavaScript (Custom Portals)
-* **Backend / Scripting:** ServiceNow Server-side Scripting (Business Rules, Script Includes, Record Producers)
-* **Automation:** Flow Designer & Background Scripts
-* **Security:** Access Control Lists (ACLs)
-
-## Conclusion
-This project demonstrates a full end-to-end incident management lifecycle. It bridges the gap between students experiencing IT blockages and the technicians resolving them, resulting in smoother campus operations and more transparent IT service delivery.
+A ServiceNow-based Campus IT Incident Management solution accompanied by an interactive HTML/CSS/JavaScript web portal prototype. Designed to streamline how students report campus IT issues, how technicians triage and resolve tickets, and how administrators monitor service health and SLAs.
 
 ---
 
-## 📸 Recommended Screenshots to Upload
-*(To make your repository stand out, take these screenshots and replace this section with the images!)*
+## Overview
 
-1. **Student Portal view:** Show the ticket submission form and the tracked incident list.
-2. **Incident View (Technician):** Show the technician interface managing a specific ticket.
-3. **Admin Dashboard:** Show the charts and unified reports overview.
-4. **File Deletion Feature:** Highlight the custom attachment UI with the delete ('X') functionality.
+Campus IT support often suffers from unstructured issue reporting, manual ticket routing, and limited visibility into resolution timelines. This project delivers both:
+
+1. **ServiceNow Scoped Implementation (`master_project_bundle/` & `servicenow_scripts/`):** Complete server-side and client-side scripts for a private ServiceNow scope (`x_coll_it`) covering custom tables, roles, groups, auto-routing Business Rules, Flow Designer approvals, SLA definitions, ACL security, Record Producers, Scheduled Jobs, and Service Portal widgets.
+2. **Standalone Interactive Portal Prototype (`index.html`, `app.js`, `style.css`):** A browser-based simulation demonstrating Student, Technician, and Admin workflows without requiring a live ServiceNow instance.
+
+---
+
+## Key Features
+
+### Student Portal
+- **Structured Ticket Submission:** Submit campus IT incidents (Hardware, Software, Network, Account Access) with priority and device details.
+- **Real-Time Status Tracking:** Monitor ticket lifecycle states (`New`, `In Progress`, `Resolved`).
+- **Custom File Attachment Control:** Attach supporting files with an interactive remove (`X`) control (`Add_Delete_FileFeature.js` & web prototype).
+
+### Technician Portal
+- **Automated Queue Assignment:** Business Rules route incoming tickets automatically to `Hardware Support`, `Software Support`, or `IT Admin Group`, and escalate priority when urgent keywords are detected.
+- **Dynamic Form Behavior:** Client Scripts enforce `Device ID` as mandatory when the category is `Hardware`.
+- **Ticket Resolution Workflow:** Claim tickets, update work notes, and resolve issues directly from the queue.
+
+### Admin Dashboard & Governance
+- **Unified Reporting:** Aggregate incident counts, category breakdowns, and open/resolved metrics (`Step5_Admin_UnifiedReport.js`, `ScheduledJob_WeeklyReport.js`).
+- **SLA & Auto-Close Automation:** SLA definitions and scheduled auto-closure for resolved tickets.
+- **Role-Based Access Control (ACLs):** Scoped roles (`x_coll_it.student`, `x_coll_it.technician`, `x_coll_it.admin`) enforcing table and record security.
+
+---
+
+## Workflow Architecture
+
+```mermaid
+flowchart LR
+    S[Student Submits Ticket] --> RP[Record Producer / Portal]
+    RP --> BR[Business Rule Auto-Routing & Priority]
+    BR --> FD[Flow Designer Technician Approval]
+    FD --> TECH[Technician Investigates & Resolves]
+    TECH --> NOTIF[Email Notification to Caller]
+    TECH --> ADM[Admin Unified Report & SLA Tracking]
+```
+
+---
+
+## Project Structure
+
+```text
+College-IT-Management-System-/
+├── index.html                           # Standalone interactive portal simulator
+├── style.css                            # Portal UI styling
+├── app.js                               # Client-side simulation logic (Student / Tech / Admin)
+├── ServiceNow_Setup_Guide.md            # Step-by-step ServiceNow PDI configuration guide
+├── master_project_bundle/               # End-to-end ServiceNow scoped implementation scripts
+│   ├── Project_Bundle_Overview.md
+│   ├── Step0_Create_Private_Scope.js    # Creates private scope x_coll_it
+│   ├── Step1_Foundation_Setup.js        # Creates scoped roles, groups, and sample users
+│   ├── Step2_BusinessRule_Routing.js    # Auto-assignment & urgent keyword priority escalation
+│   ├── Step3_FlowDesigner_Logic.md      # Approval & email notification flow guide
+│   ├── Step4_Create_Widget_via_JS.js    # Programmatic Service Portal widget creation
+│   ├── Step4_Portal_Navigation_Logic.js
+│   ├── Step4_ServicePortal_Dashboard.html
+│   ├── it_student_widget.js             # Student Service Portal widget
+│   ├── it_tech_widget.js                # Technician Service Portal widget
+│   ├── it_admin_widget.js               # Admin Service Portal widget
+│   ├── Step5_Admin_UnifiedReport.js     # Admin reporting script
+│   ├── Step6_SLA_Definitions_Setup.js   # Incident SLA configuration
+│   ├── Step7_ACL_Security_Setup.js      # Table & field-level ACL rules
+│   └── Step8_Bulk_Data_Generator.js     # Sample dataset generator
+└── servicenow_scripts/                  # Modular standalone ServiceNow scripts
+    ├── Add_Delete_FileFeature.js
+    ├── AutoClose_Resolved.js
+    ├── Background_Reporting_Query.js
+    ├── Background_Script_All_Logic.js
+    ├── BusinessRule_AutoAssignment.js
+    ├── ClientScript_MandatoryField.js
+    ├── RecordProducer_Script.js
+    └── ScheduledJob_WeeklyReport.js
+```
+
+---
+
+## Technologies Used
+
+- **Platform:** ServiceNow (Scoped Application `x_coll_it`, GlideRecord, Business Rules, Client Scripts, Record Producers, Flow Designer, Service Portal Widgets, SLAs, ACLs, Scheduled Jobs)
+- **Web Prototype:** HTML5, CSS3, Vanilla JavaScript, Font Awesome
+
+---
+
+## How to Run / Implement
+
+### Option 1: Run the Local Portal Simulator
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Manoj3626/College-IT-Management-System-.git
+   cd College-IT-Management-System-
+   ```
+2. Open `index.html` directly in any modern browser (or serve with a local static server) and sign in as **Student**, **Technician**, or **Admin**.
+
+### Option 2: Deploy to a ServiceNow Personal Developer Instance (PDI)
+
+Follow [`ServiceNow_Setup_Guide.md`](./ServiceNow_Setup_Guide.md) and [`master_project_bundle/Project_Bundle_Overview.md`](./master_project_bundle/Project_Bundle_Overview.md) to create the `x_coll_it` scope, `x_coll_it_ticket` table (extending `Task`), and run the setup scripts in **Scripts - Background**.
